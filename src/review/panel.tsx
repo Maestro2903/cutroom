@@ -129,7 +129,7 @@ function Note({ n, video, rate, active, live, onSelect, token, onTalk, me }: { l
   return (
     <li ref={box} style={marked(note.hue)} data-live={live || undefined} className={cx("arrive group/n mx-1.5 rounded-[10px] px-2.5 py-2.5 transition-colors", active || live ? "bg-mark-soft" : "hover:bg-white/[0.03]")}>
       <div className="flex gap-2.5">
-        <Avatar name={n.name} image={note.author?.image} size={24} />
+        <Avatar name={n.name} image={note.author?.image} size={24} mark={note.hue} />
         <div className="min-w-0 flex-1">
           <div className="flex h-6 items-center gap-2">
             <span className="truncate font-medium">{n.name}</span>
@@ -157,11 +157,11 @@ function Note({ n, video, rate, active, live, onSelect, token, onTalk, me }: { l
           ) : (
             <Extras c={note} n={n} onTalk={onTalk} />
           )}
-          {note.assignee && <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-soft"><Avatar name={note.assignee.name} image={note.assignee.image} size={18} />For {note.assignee.name}</p>}
+          {note.assignee && <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-soft"><Avatar name={note.assignee.name} image={note.assignee.image} size={18} mark={video.comments.find((c) => c.author?.id === note.assignee!.id)?.hue} />For {note.assignee.name}</p>}
           <Reactions c={note} can={team} act={act} />
           {n.replies.map((r) => (
             <div key={r.id} className="group/n mt-3 flex gap-2">
-              <Avatar name={authorName(r)} image={r.author?.image} size={20} />
+              <Avatar name={authorName(r)} image={r.author?.image} size={20} mark={r.hue} />
               <div className="min-w-0 flex-1">
                 <div className="flex h-5 items-center gap-2">
                   <span className="truncate font-medium">{authorName(r)}</span>

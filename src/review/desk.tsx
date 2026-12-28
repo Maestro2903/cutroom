@@ -365,7 +365,7 @@ export function Desk({ clock, video, version, notes, active, onNote, root, zoom,
                 className={cx("absolute bottom-[3px] z-20 rounded-full rounded-bl-[3px] p-[3px] transition-transform duration-200 ease-out hover:z-30 hover:-translate-y-0.5", "bg-mark", on && "z-30 -translate-y-0.5 shadow-[0_0_0_2px_var(--color-panel),0_0_0_3.5px_white]", n.note.resolved && !on && "opacity-55")}
                 style={marked(n.note.hue, { left: xOf(n) })}
               >
-                <span className={"flex items-center text-ground"}>{(n.note.clipUrl ?? n.note.audioUrl) && <span className="flex items-center gap-1 pl-1 pr-1.5"><Play size={9} fill="currentColor" strokeWidth={0} /><DotMark /></span>}<Avatar name={n.name} image={n.note.author?.image} size={20} /></span>
+                <span className={"flex items-center text-ground"}>{(n.note.clipUrl ?? n.note.audioUrl) && <span className="flex items-center gap-1 pl-1 pr-1.5"><Play size={9} fill="currentColor" strokeWidth={0} /><DotMark /></span>}<Avatar name={n.name} image={n.note.author?.image} size={20} mark={n.note.hue} /></span>
               </button>
             );
           })}

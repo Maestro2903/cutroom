@@ -142,7 +142,7 @@ function Stage() {
           {mark && (
             <div key={mark.id} style={marked(mark.hue)} className="pointer-events-none absolute inset-0 motion-safe:animate-[pencil_700ms_var(--ease-out)_backwards]">
               {mark.drawing && <Drawing strokes={mark.drawing} w={1280} h={720} />}
-              {mark.pin && <Pin at={mark.pin} name={mark.author!.name} image={null} label={mark.body} />}
+              {mark.pin && <Pin hue={mark.hue} at={mark.pin} name={mark.author!.name} image={null} label={mark.body} />}
             </div>
           )}
         </div>
@@ -150,7 +150,7 @@ function Stage() {
           {beats.map((b) => (
             <li key={b.id} style={marked(b.hue)}>
               <button type="button" onClick={() => go(b.at)} aria-pressed={near === b.id} className={cx("flex w-full gap-2.5 rounded-[10px] p-3 text-left transition-colors duration-300", near === b.id ? "bg-mark-soft" : "hover:bg-white/[0.03]")}>
-                <Avatar name={b.author!.name} image={null} size={24} />
+                <Avatar name={b.author!.name} image={null} size={24} mark={b.hue} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium leading-6">{b.author!.name}</span>
                   <span className="block leading-[22px]"><span className="moment mr-1.5">{say(b.at * 1000)}</span>{b.body}</span>
@@ -163,7 +163,7 @@ function Stage() {
       <div className="mt-3 flex items-end gap-3 px-1 pb-1">
         <IconButton label={playing ? "Pause" : "Play"} className="ctl !size-10 shrink-0" onClick={toggle}>{playing ? <Pause size={15} fill="currentColor" strokeWidth={0} /> : <Play size={15} fill="currentColor" strokeWidth={0} />}</IconButton>
         <div className="relative min-w-0 flex-1 pt-8" onPointerDown={(e) => { if ((e.target as HTMLElement).closest("button")) return; const r = e.currentTarget.getBoundingClientRect(); go(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * length); }}>
-          {beats.map((b) => <button key={b.id} type="button" aria-label={`Go to the comment at ${say(b.at * 1000)}`} onClick={() => go(b.at)} className={cx("absolute top-0 rounded-full rounded-bl-[3px] p-[3px] transition-colors", "bg-mark", near === b.id && "shadow-[0_0_0_2px_var(--color-panel),0_0_0_3.5px_white]")} style={marked(b.hue, { left: `${(b.at / length) * 100}%` })}><Avatar name={b.author!.name} image={null} size={20} /></button>)}
+          {beats.map((b) => <button key={b.id} type="button" aria-label={`Go to the comment at ${say(b.at * 1000)}`} onClick={() => go(b.at)} className={cx("absolute top-0 rounded-full rounded-bl-[3px] p-[3px] transition-colors", "bg-mark", near === b.id && "shadow-[0_0_0_2px_var(--color-panel),0_0_0_3.5px_white]")} style={marked(b.hue, { left: `${(b.at / length) * 100}%` })}><Avatar name={b.author!.name} image={null} size={20} mark={b.hue} /></button>)}
           <div className="flex h-12 gap-[2px] overflow-hidden rounded-[8px]">{second.map((c) => <span key={c.id} className="h-full" style={{ width: `${((c.end - c.start) / FILM.frames) * 100}%`, backgroundImage: `url(${still(c.shot)})`, backgroundSize: "auto 100%" }} />)}</div>
           <i ref={head} className="pointer-events-none absolute -bottom-1 top-6 w-[2px] -translate-x-1/2 bg-playhead" />
         </div>
@@ -259,7 +259,7 @@ export function Home() {
               <img src="/sample/shot-boat.webp" alt="A sailing boat seen from above, circled in yellow" loading="lazy" className="size-full object-cover" />
               <div className="absolute inset-0"><Drawing strokes={boat.drawing!} w={1280} h={720} /></div>
               <figure className="absolute bottom-5 left-5 max-w-[272px] rounded-[14px] bg-pop p-3.5 shadow-[0_16px_40px_rgb(0_0_0/0.5)] max-sm:hidden">
-                <figcaption className="flex items-center gap-2.5 font-medium"><Avatar name={boat.author!.name} image={null} size={24} />{boat.author!.name}</figcaption>
+                <figcaption className="flex items-center gap-2.5 font-medium"><Avatar name={boat.author!.name} image={null} size={24} mark={boat.hue} />{boat.author!.name}</figcaption>
                 <blockquote className="mt-2 leading-[22px]"><span className="moment mr-1.5">0:06.250</span>{boat.body}</blockquote>
               </figure>
             </div>

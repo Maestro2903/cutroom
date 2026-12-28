@@ -189,7 +189,8 @@ export function ReviewScreen({ video, token, many, home = token ? "/" : "/projec
 
   const timelines = useTimelines(versions);
   const notes = useMemo(() => placeNotes(video.comments, versions, version, timelines), [video.comments, versions, version, timelines]);
-  const nextHue = video.comments.reduce((n, c) => Math.max(n, c.hue + 1), 0);
+  const guest = video.role === "guest" ? localStorage.getItem("guest-name") : null;
+  const nextHue = video.comments.find((c) => guest && c.guestName === guest)?.hue ?? video.hue;
   const showsResolved = filter === "all" || filter === "done";
   const live = useLive(clock, notes, showsResolved);
   const running = usePlaying(clock);

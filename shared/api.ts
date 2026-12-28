@@ -226,6 +226,7 @@ export interface VideoDetail {
   title: string;
   role: Role;
   canComment: boolean;
+  hue: number;
   folder: { id: string; name: string } | null;
   project: { id: string; name: string } | null;
   versions: Version[];

@@ -1,3 +1,4 @@
+import { MARKS } from "@/lib/marks";
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { ContextMenu as BaseContext } from "@base-ui/react/context-menu";
@@ -71,12 +72,12 @@ const initials = (name: string) => {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return ([words[0], words.length > 1 ? words.at(-1) : ""].map((w) => (w ? [...w][0] : "")).join("") || "?").toUpperCase();
 };
-export function Avatar({ name, image, size = 24 }: { name: string; image?: string | null; size?: number }) {
+export function Avatar({ name, image, size = 24, mark }: { name: string; image?: string | null; size?: number; mark?: number }) {
   const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return (
-    <BaseAvatar.Root className="inline-grid shrink-0 select-none place-items-center overflow-hidden rounded-full align-middle" style={{ width: size, height: size, background: `oklch(0.42 0.075 ${hue})` }}>
+    <BaseAvatar.Root className="inline-grid shrink-0 select-none place-items-center overflow-hidden rounded-full align-middle" style={{ width: size, height: size, background: mark === undefined ? `oklch(0.42 0.075 ${hue})` : MARKS[mark % MARKS.length] }}>
       {image && <BaseAvatar.Image src={image} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />}
-      <BaseAvatar.Fallback className="font-semibold leading-none text-white/90" style={{ fontSize: size * (initials(name).length > 1 ? 0.36 : 0.42) }}>
+      <BaseAvatar.Fallback className={cx("font-semibold leading-none", mark === undefined ? "text-white/90" : "text-ground")} style={{ fontSize: size * (initials(name).length > 1 ? 0.36 : 0.42) }}>
         {initials(name)}
       </BaseAvatar.Fallback>
     </BaseAvatar.Root>

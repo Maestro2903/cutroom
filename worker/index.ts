@@ -1171,9 +1171,10 @@ async function videoDetail(c: Context<App>, id: string): Promise<VideoDetail> {
     showPeople && video.folderId ? db.select({ id: folders.id, name: folders.name }).from(folders).where(eq(folders.id, video.folderId)) : [],
     role === "guest" ? db.select({ canDownload: shares.canDownload, watermark: shares.watermark }).from(shares).where(eq(shares.token, share(c) ?? "")) : [],
     role === "guest" ? brandOf(db, project) : null,
-    db.select({ id: comments.id }).from(comments).where(and(eq(comments.videoId, id), isNull(comments.parentId))).orderBy(asc(comments.createdAt), asc(comments.id)),
+    db.select({ authorId: comments.authorId, guestName: comments.guestName, first: sql<number>`min(${comments.createdAt})` }).from(comments).innerJoin(videos, eq(videos.id, comments.videoId)).where(eq(videos.projectId, project.id)).groupBy(comments.authorId, comments.guestName).orderBy(sql`min(${comments.createdAt})`, sql`min(${comments.id})`),
   ]);
-  const hues = new Map(order.map((o, i) => [o.id, i]));
+  const who = (x: { authorId: string | null; guestName: string | null }) => x.authorId ?? `guest:${x.guestName ?? ""}`;
+  const hues = new Map(order.map((o, i) => [who(o), i]));
   const showTimeline = role !== "guest";
   return {
     id,
@@ -1227,7 +1228,7 @@ async function videoDetail(c: Context<App>, id: string): Promise<VideoDetail> {
         reactions: [...Map.groupBy(reactionRows.filter((x) => x.commentId === k.id), (x) => x.emoji)].map(([emoji, all]) => ({ emoji, names: all.map((x) => x.name), mine: all.some((x) => x.userId === c.var.me?.id) })),
         author: toPerson(author),
         guestName: k.guestName,
-        hue: hues.get(k.parentId ?? k.id) ?? 0,
+        hue: hues.get(who(k)) ?? 0,
         internal: k.internal,
         resolved: k.resolvedAt !== null,
         createdAt: k.createdAt.getTime(),
@@ -1235,6 +1236,7 @@ async function videoDetail(c: Context<App>, id: string): Promise<VideoDetail> {
       })),
     ),
     people,
+    hue: (c.var.me && hues.get(c.var.me.id)) ?? hues.size,
     canDownload: role === "guest" ? Boolean(link[0]?.canDownload) : true,
     watermark: link[0]?.watermark ?? null,
     dueAt: showPeople ? (video.dueAt?.getTime() ?? null) : null,

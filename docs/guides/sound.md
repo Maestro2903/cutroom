@@ -15,8 +15,8 @@ Only have one mixed soundtrack? The same menu can split it:
 
 It runs on your own computer, so it takes a while, and nothing is sent anywhere.
 
-With WebGPU (recent Chrome and Edge) it's quick. Without it, your processor does the work: it took 12 seconds for a 7 second clip on my Mac.
+It uses your graphics card through WebGPU when the browser has it, and your processor when it doesn't. On my Mac, a 7 second clip took 5 seconds with WebGPU and 12 without.
 
 ## Transcript
 
-Open the **Transcript** tab to write one. It also runs in your browser. Click a word to jump to it.
+Open the **Transcript** tab to write one. It also runs in your browser, on the processor, which is already about six times faster than the speech itself. Click a word to jump to it.

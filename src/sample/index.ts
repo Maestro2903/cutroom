@@ -69,9 +69,9 @@ const version = (n: 1 | 2, frames: number, message: string, rest: Partial<Versio
     ...rest,
   };
 };
-const HUES = ["d", "b", "e", "a", "c"];
+const HUES = ["ana", "mara", "you", "tomas"];
 const note = (id: string, on: 1 | 2, frame: number, author: Person, body: string, rest: Partial<Comment> = {}): Comment => ({
-  id, versionId: `sample-${on}`, parentId: null, hue: Math.max(0, HUES.indexOf(id)), frame, endFrame: null, body, drawing: null, pin: null, atMs: null, endMs: null, imageSize: null, internal: false, audioUrl: null, clipUrl: null, guide: null, imageUrl: null, assignee: null, reactions: [], author, guestName: null, resolved: false, createdAt: now - (3 - on) * day + frame * 1000, mine: false, ...rest,
+  id, versionId: `sample-${on}`, parentId: null, hue: HUES.indexOf(author.id), frame, endFrame: null, body, drawing: null, pin: null, atMs: null, endMs: null, imageSize: null, internal: false, audioUrl: null, clipUrl: null, guide: null, imageUrl: null, assignee: null, reactions: [], author, guestName: null, resolved: false, createdAt: now - (3 - on) * day + frame * 1000, mine: false, ...rest,
 });
 
 const ring = (x: number, y: number, rx: number, ry: number): [number, number][] =>
@@ -85,7 +85,7 @@ export const sample: VideoDetail = {
   id: "sample",
   title: "The Keeper",
   role: "viewer", status: "review", folder: null,
-  canComment: true,
+  canComment: true, hue: 2,
   people: [],
   canDownload: false,
   watermark: null, dueAt: null, brand: null,

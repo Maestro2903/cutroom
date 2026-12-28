@@ -46,6 +46,6 @@ The same checks run on GitHub.
 ## Style
 
 - Plain words, short sentences, no slogans.
-- Grey everywhere, so the picture is the only colourful thing. Each comment has its own bright colour, from `src/lib/marks.ts`. Red is the playhead, recording and deleting.
+- Grey everywhere, so the picture is the only colourful thing. Each person has their own bright colour, from `src/lib/marks.ts`. Red is the playhead, recording and deleting.
 - One bright button on a screen.
 - Nothing moves while you're using it.

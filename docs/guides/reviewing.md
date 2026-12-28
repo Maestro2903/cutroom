@@ -1,6 +1,6 @@
 # Review a video
 
-Pause where something needs saying, and type. The coloured tag shows the exact time your comment belongs to. Every comment gets its own colour, and its marker, pin and drawing use the same one.
+Pause where something needs saying, and type. The coloured tag shows the exact time your comment belongs to. Every person has their own colour in a project, and their markers, pins and drawings use it too.
 
 ## Add more than words
 

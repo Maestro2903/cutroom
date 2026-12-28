@@ -43,7 +43,7 @@ You can try exactly this in the [sample](https://cutroom.shreeshanthr2006.worker
 
 | | |
 |---|---|
-| **Frame-exact comments** | Down to the millisecond, each in its own colour, with drawings, pins, screenshots, voice and camera messages |
+| **Frame-exact comments** | Down to the millisecond, with a colour for each person, with drawings, pins, screenshots, voice and camera messages |
 | **Version compare** | Shot by shot, from OTIO or Final Cut Pro 7 XML |
 | **Live** | See who's online, follow their playhead, chat, mention, assign |
 | **Client links** | No account needed. Password, end date, watermark and your own logo |

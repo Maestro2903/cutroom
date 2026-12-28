@@ -16,7 +16,7 @@ export function Pin({ at: [x, y], name, image, label, onClick, fresh, hue }: { a
       className={cx("arrive absolute z-10 rounded-full bg-mark p-[3px] shadow-[0_2px_10px_rgb(0_0_0/0.45)]", corner, !onClick && "pointer-events-none", fresh && "z-20")}
       style={{ ...(hue !== undefined && marked(hue)), left: `${x * 100}%`, top: `${y * 100}%`, translate: `${left ? "-100%" : "0"} ${under ? "0" : "-100%"}` }}
     >
-      <Avatar name={name} image={image} size={22} />
+      <Avatar name={name} image={image} size={22} mark={hue} />
     </button>
   );
 }
