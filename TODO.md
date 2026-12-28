@@ -5,17 +5,24 @@
 - [ ] Post to a real Discord and Slack channel once
 - [ ] Email: a Resend key, a sender address and SITE_URL (see .dev.vars.example)
 - [ ] GIF search: a KLIPY key
+- [ ] Decide on 1080p review copies. About twice the storage
 
 ## Online (https://cutroom.shreeshanthr2006.workers.dev, since 2026-12-28)
 - [x] Live database, public repo on GitHub
 - [x] Files can go to Backblaze B2, so R2 and its card aren't needed
-- [ ] A bucket and a key for it (docs/deploy.md). Until then nothing can be uploaded
+- [x] The bucket and its key are connected (docs/self-hosting.md)
+- [ ] Upload one real video on the live site and play it back
 - [x] Accounts with an email and password, no Google needed
 - [ ] Google sign-in key, if wanted
 - [ ] Resetting a forgotten password. Needs email
 - [ ] A domain of its own
 
 ## Done
+- [x] One bright colour for each person in a project, on everything they mark
+- [x] Comments and drawings follow the video as it plays, and the list shows all of them
+- [x] A sample project you can add to your account in one click
+- [x] Explore always has something to open
+- [x] Splitting sound works without WebGPU too, only slower
 - [x] Sample film made from real public domain footage, and anyone can comment and draw on it without an account
 - [x] New front page with a working review screen
 - [x] Picking a comment on the timeline always shows it in the list, with its picture and drawing

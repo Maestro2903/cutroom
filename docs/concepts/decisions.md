@@ -38,6 +38,20 @@ Explained in [security](security.md). The trade-off is that the "at least 8 char
 
 I wanted R2, but Cloudflare asks for a card even for the free part. So the storage code (`worker/files.ts`) only uses a handful of actions, and both R2 and Backblaze B2 can do them. The rest of the app doesn't know which one it's talking to.
 
+## A colour belongs to a person
+
+First everything people marked was yellow. With a few comments on screen you couldn't tell whose was whose. Then I gave every comment its own colour, which looked nice and meant nothing.
+
+Now each person gets one colour in a project, in the order they first commented. Their time tags, markers, pins and drawings all use it.
+
+## Not everything needs the graphics card
+
+Splitting sound uses WebGPU when the browser has it: 5 seconds instead of 12 for a short clip on my Mac. I tried it for transcripts too. It needed about twice the download, and the processor was already six times faster than the speech, so I took it out again.
+
+## What the sample taught me
+
+Clicking a comment on the sample moved the playhead but not the picture. My own video links can jump to any point, but Cloudflare sends plain static files whole, so the browser couldn't jump. Now the sample's files are loaded completely first.
+
 ## Type it before you delete it
 
 Deleting a project makes you type its name, like Vercel does. Videos go to "Recently deleted" for 30 days first. Comments and chat messages just get an Undo, because asking every time would be annoying.

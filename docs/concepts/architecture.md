@@ -80,6 +80,8 @@ Phones record with a frame rate that wanders. Those get converted to a steady on
 
 ## Watching
 
+As the video plays, the review page works out which comment the playhead is on. That lights up its row, its marker and its drawing. Only those parts redraw, not the whole page.
+
 Files are never public. The Worker signs a link with a secret and an expiry time. When the player asks for the next piece of video, the Worker only checks the signature. No database, so scrubbing around stays quick.
 
 ## Live rooms

@@ -14,6 +14,12 @@ Press **Share** on a video or a project. You get a link that opens in any browse
 
 A watermark is a reminder, not protection. Someone who really wants to can still record their screen.
 
+## Show a whole project to everyone
+
+Open the project, press **Share**, and change who can open it to **Anyone**. People can then watch it, read the comments and make a copy without being added. It also shows up on Explore.
+
+They can't comment there. For that, send a link instead.
+
 ## See who watched
 
 Open **Share links** in the project and click the eye. You see who opened it, when, and how much they watched. People have a name there once they've commented or signed in.

@@ -23,6 +23,8 @@ Open the address it prints. On the sign-in page, press **Use the demo editor**. 
 
 ## 3. Upload a video
 
+No video at hand? Press **Add a sample project** instead. You get a short film in two versions, with sound tracks and comments, and can skip to step 5.
+
 1. Press **New project** and give it a name.
 2. Drop a video on the page.
 
