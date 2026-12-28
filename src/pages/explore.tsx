@@ -4,12 +4,14 @@ import { Search } from "lucide-react";
 import { useDeferredValue, useEffect, useState } from "react";
 import { q } from "@/lib/api";
 import { message } from "@/lib/format";
+import { AddSample } from "@/sample/button";
 import { buttonClass, Empty, Segmented, Spinner } from "@/ui";
 import { ProjectList, Shell, Title } from "@/ui/chrome";
 
 const SHOTS = ["dusk", "boat", "island", "rocks", "drone"] as const;
 
 function Featured() {
+  const { data: me } = useQuery(q.me);
   return (
     <section className="mb-10 grid overflow-hidden rounded-[16px] bg-white/[0.04] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <Link to="/sample" aria-label="Open The Keeper" tabIndex={-1} className="flex h-[clamp(180px,24vw,300px)] gap-[3px]">
@@ -18,7 +20,10 @@ function Featured() {
       <div className="flex flex-col items-start justify-center px-6 py-7 sm:px-9">
         <h2 className="text-[20px] leading-7">The Keeper</h2>
         <p className="mt-1.5 max-w-[40ch] text-soft">A short film in two versions. See what changed between them, then comment and draw on it yourself. No account needed.</p>
-        <Link to="/sample" className={`${buttonClass("primary", "md")} mt-5`}>Open the sample</Link>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link to="/sample" className={buttonClass("primary", "md")}>Open the sample</Link>
+          {me && <AddSample label="Add to my projects" />}
+        </div>
       </div>
     </section>
   );

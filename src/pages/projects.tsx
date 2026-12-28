@@ -10,6 +10,7 @@ import { useTeams, workIn } from "@/lib/team";
 import { useTitle } from "@/lib/title";
 import { eraseProject } from "@/project/dialogs";
 import { TeamMembers, TeamSettings } from "@/project/teams";
+import { AddSample } from "@/sample/button";
 import { Area, Button, Dialog, Empty, Field, flat, Foot, Menu, type Item } from "@/ui";
 import { ProjectList, Shell, Title } from "@/ui/chrome";
 import { Place, Section } from "@/ui/nav";
@@ -97,7 +98,7 @@ export function Projects() {
           )}
         </div>
         {shown.length ? <ProjectList projects={shown} showOwner={looking} menu={menu} /> : words ? <Empty title="Nothing matches">Try another word.</Empty> : (
-          <Empty title={team ? `No projects in ${team.name} yet` : "No projects yet"} action={<div className="flex flex-wrap justify-center gap-2">{canAdd && <Button variant="primary" onClick={() => setDialog("new")}><Plus size={15} /> New project</Button>}{team?.role === "owner" && <Button onClick={() => setDialog("members")}><UserPlus size={15} /> Invite people</Button>}{!team && <Button onClick={() => void navigate({ to: "/sample" })}>Open the sample</Button>}</div>}>
+          <Empty title={team ? `No projects in ${team.name} yet` : "No projects yet"} action={<div className="flex flex-wrap justify-center gap-2">{canAdd && <Button variant="primary" onClick={() => setDialog("new")}><Plus size={15} /> New project</Button>}{!team && <AddSample label="Add a sample project" />}{team?.role === "owner" && <Button onClick={() => setDialog("members")}><UserPlus size={15} /> Invite people</Button>}{!team && <Button onClick={() => void navigate({ to: "/sample" })}>Open the sample</Button>}</div>}>
             {team ? (canAdd ? "Everyone in the team can open what you add here." : "Projects your team adds show up here.") : "A project holds your videos, every version of them, and the files that go with them."}
           </Empty>
         )}
