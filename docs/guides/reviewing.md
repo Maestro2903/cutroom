@@ -17,6 +17,10 @@ While you record, you can scrub around and draw. It all plays back together, so 
 
 You can also paste or drop a picture into the comment box.
 
+## Watch with the comments
+
+Press play and the comments follow along. When the video reaches one, it lights up in the list and its drawing shows on the picture for two seconds.
+
 ## Go to an exact time
 
 Click the yellow tag and type a time like `0:06.250`. The arrow keys move one frame, and `⌥` with an arrow moves one millisecond.
@@ -27,7 +31,7 @@ Click the yellow tag and type a time like `0:06.250`. The arrow keys move one fr
 
 ## Finish a comment
 
-Press the tick to resolve it. Resolved comments move to their own list. Click a grey marker on the timeline and the list switches to show it.
+Press the tick to resolve it. Resolved comments turn grey but stay in the list. Pick **Open** above the comments to hide them, along with their drawings.
 
 ## Approve, or ask for changes
 

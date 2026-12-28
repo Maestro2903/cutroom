@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, CircleCheck, Download, Ellipsis, ImagePlus, Lock, LockOpen, Pencil, Search, SmilePlus, Trash2, UserCheck } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { toast } from "sonner";
 import { canEdit, canReview, REACTIONS, type Comment, type Person, type Version, type VideoDetail } from "@shared/api";
 import { toCsv, toEdl, toPremiereXml, type Marker } from "@shared/markers";
@@ -12,7 +12,7 @@ import { Rewrite } from "@/ui/rewrite";
 import { Avatar, buttonClass, cx, Empty, flat, IconButton, Menu, type Item } from "@/ui";
 import { Writing } from "./presence";
 import { Rich, useMentions } from "./mentions";
-import { authorName, type PlacedNote } from "./notes";
+import { authorName, type PlacedNote, type Filter } from "./notes";
 import { say } from "@/lib/time";
 import { useSteps } from "@/lib/undo";
 import { GifPick } from "@/ui/gif";
@@ -62,7 +62,7 @@ function Body({ c, onSave, editing, stop, people }: { people: Person[]; c: Comme
   );
 }
 
-function Note({ n, video, rate, active, onSelect, token, onTalk, me }: { me?: string; onTalk: OnTalk; n: PlacedNote; video: VideoDetail; rate: Version["rate"]; active: boolean; onSelect: () => void; token?: string }) {
+function Note({ n, video, rate, active, live, onSelect, token, onTalk, me }: { live: boolean; me?: string; onTalk: OnTalk; n: PlacedNote; video: VideoDetail; rate: Version["rate"]; active: boolean; onSelect: () => void; token?: string }) {
   const client = useQueryClient();
   const [editing, setEditing] = useState<string | null>(null);
   const [reply, setReply] = useState("");
@@ -85,6 +85,14 @@ function Note({ n, video, rate, active, onSelect, token, onTalk, me }: { me?: st
   useEffect(() => {
     if (active) box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [active]);
+  useEffect(() => {
+    const row = box.current;
+    const list = row?.closest<HTMLElement>(".overflow-y-auto");
+    if (!live || !row || !list || list.scrollHeight <= list.clientHeight + 1) return;
+    const [r, l] = [row.getBoundingClientRect(), list.getBoundingClientRect()];
+    if (r.top < l.top + 8) list.scrollBy({ top: r.top - l.top - 8, behavior: "smooth" });
+    else if (r.bottom > l.bottom - 8) list.scrollBy({ top: Math.min(r.bottom - l.bottom + 8, r.top - l.top - 8), behavior: "smooth" });
+  }, [live]);
   const act = async (fn: () => Promise<unknown>) => {
     try {
       await fn();
@@ -118,7 +126,7 @@ function Note({ n, video, rate, active, onSelect, token, onTalk, me }: { me?: st
     );
   };
   return (
-    <li ref={box} className={cx("arrive group/n mx-1.5 rounded-[10px] px-2.5 py-2.5 transition-colors", active ? "bg-white/[0.06]" : "hover:bg-white/[0.03]")}>
+    <li ref={box} data-live={live || undefined} className={cx("arrive group/n mx-1.5 rounded-[10px] px-2.5 py-2.5 transition-colors", active || live ? "bg-white/[0.06]" : "hover:bg-white/[0.03]")}>
       <div className="flex gap-2.5">
         <Avatar name={n.name} image={note.author?.image} size={24} />
         <div className="min-w-0 flex-1">
@@ -169,6 +177,7 @@ function Note({ n, video, rate, active, onSelect, token, onTalk, me }: { me?: st
           ))}
           {active && video.canComment && (
             <form
+              data-reply
               className="relative mt-2.5"
               onPaste={picture.paste}
               {...picture.drop}
@@ -200,23 +209,22 @@ function Note({ n, video, rate, active, onSelect, token, onTalk, me }: { me?: st
   );
 }
 
-export function NotesPanel({ video, version, notes, active, onSelect, token, onTalk, me }: { onTalk: OnTalk; me?: string; video: VideoDetail; version: Version; notes: PlacedNote[]; active: string | null; onSelect: (n: PlacedNote) => void; token?: string }) {
-  const [filter, setFilter] = useState<"open" | "mine" | "done">("open");
+export function NotesPanel({ video, version, notes, active, live, filter, setFilter, onSelect, token, onTalk, me }: { live: string | null; filter: Filter; setFilter: Dispatch<SetStateAction<Filter>>; onTalk: OnTalk; me?: string; video: VideoDetail; version: Version; notes: PlacedNote[]; active: string | null; onSelect: (n: PlacedNote) => void; token?: string }) {
   const [find, setFind] = useState<string | null>(null);
   const picked = notes.find((n) => n.note.id === active);
   useEffect(() => {
     if (!picked) return;
     setFind(null);
-    setFilter((f) => (picked.note.resolved ? "done" : f === "done" ? "open" : f === "mine" && !mine.includes(picked) ? "open" : f));
+    setFilter((f) => ((f === "open" && picked.note.resolved) || (f === "done" && !picked.note.resolved) || (f === "mine" && !mine.includes(picked)) ? "all" : f));
   }, [active, picked?.note.id]);
   const open = notes.filter((n) => !n.note.resolved);
   const done = notes.filter((n) => n.note.resolved);
   const handle = video.people.find((p) => p.id === me)?.handle;
   const mine = open.filter((n) => n.note.assignee?.id === me || (handle && [n.note, ...n.replies].some((c) => c.body.toLowerCase().includes(`@${handle}`))));
-  const names = { open: "Open", mine: "Assigned to me", done: "Resolved" };
-  const counts = { open: open.length, mine: mine.length, done: done.length };
+  const names = { all: "All", open: "Open", mine: "Assigned to me", done: "Resolved" };
+  const counts = { all: notes.length, open: open.length, mine: mine.length, done: done.length };
   const words = find?.trim().toLowerCase();
-  const shown = (words ? notes : filter === "open" ? open : filter === "mine" ? mine : done).filter((n) => !words || [n.note, ...n.replies].some((c) => `${c.body} ${authorName(c)}`.toLowerCase().includes(words)));
+  const shown = (words || filter === "all" ? notes : filter === "open" ? open : filter === "mine" ? mine : done).filter((n) => !words || [n.note, ...n.replies].some((c) => `${c.body} ${authorName(c)}`.toLowerCase().includes(words)));
   const carried = notes.filter((n) => n.carried);
   const addressed = carried.filter((n) => n.note.resolved).length;
 
@@ -228,7 +236,7 @@ export function NotesPanel({ video, version, notes, active, onSelect, token, onT
         <Menu
           align="start"
           trigger={<button type="button" aria-label={`Showing ${names[filter].toLowerCase()} comments`} className={cx(buttonClass("ghost", "sm"), "!px-2.5 data-[popup-open]:bg-fill-hover")}>{names[filter]}<span className="tc font-normal text-faint">{counts[filter]}</span><ChevronDown size={13} className="text-faint" /></button>}
-          items={(["open", ...(me && video.people.length > 1 ? (["mine"] as const) : []), "done"] as const).map((f) => ({ label: names[f], hint: counts[f], checked: f === filter, onSelect: () => setFilter(f) }))}
+          items={(["all", "open", ...(me && video.people.length > 1 ? (["mine"] as const) : []), "done"] as const).map((f) => ({ label: names[f], hint: counts[f], checked: f === filter, onSelect: () => setFilter(f) }))}
         />
         <span className="flex-1" />
         {notes.length > 0 && <IconButton label="Search comments" active={find !== null} onClick={() => setFind(find === null ? "" : null)}><Search size={14} /></IconButton>}
@@ -255,7 +263,7 @@ export function NotesPanel({ video, version, notes, active, onSelect, token, onT
       <Writing version={version.id} />
       {shown.length ? (
         <ul className="space-y-0.5 pb-6">
-          {shown.map((n) => <Note key={n.note.id} n={n} video={video} rate={version.rate} active={active === n.note.id} onSelect={() => onSelect(n)} token={token} onTalk={onTalk} me={me} />)}
+          {shown.map((n) => <Note key={n.note.id} n={n} video={video} rate={version.rate} active={active === n.note.id} live={active === null && live === n.note.id} onSelect={() => onSelect(n)} token={token} onTalk={onTalk} me={me} />)}
         </ul>
       ) : (
         <Empty title={words ? "No matching comments" : filter === "mine" ? "Nothing assigned to you" : filter === "done" ? "Nothing resolved yet" : notes.length ? "All caught up" : "No comments yet"}>

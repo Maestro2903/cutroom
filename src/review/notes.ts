@@ -1,7 +1,8 @@
 import { useQueries } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { Comment, Version } from "@shared/api";
 import { fps } from "@shared/timecode";
+import type { FrameClock } from "@/lib/clock";
 import { conform, frameMapper, type Timeline } from "@shared/timeline";
 
 export interface PlacedNote {
@@ -13,6 +14,25 @@ export interface PlacedNote {
   from: number;
   cut: boolean;
   carried: boolean;
+}
+
+export type Filter = "all" | "open" | "mine" | "done";
+
+const STAYS = 2;
+export const lasts = (n: PlacedNote, second: number) => Math.max(n.end ?? 0, (n.at ?? 0) + second * STAYS);
+
+export function useLive(clock: FrameClock, notes: PlacedNote[], resolved: boolean): string | null {
+  const second = clock.rate.num / clock.rate.den;
+  const now = useCallback(() => {
+    if (second <= 1) return null;
+    let found: PlacedNote | null = null;
+    for (const n of notes) {
+      if (n.at === null || n.at > clock.frame || clock.frame > lasts(n, second) || (n.note.resolved && !resolved)) continue;
+      if (!found || n.at >= found.at!) found = n;
+    }
+    return found?.note.id ?? null;
+  }, [clock, notes, resolved, second]);
+  return useSyncExternalStore(clock.subscribe, now);
 }
 
 export const authorName = (c: Comment) => c.author?.name ?? c.guestName ?? "Someone";

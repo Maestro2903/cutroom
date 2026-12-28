@@ -27,7 +27,7 @@ import { Composer, emptyDraft, readDraft, type Draft, type Span } from "./compos
 import { Cursors, LiveInk, useTogether } from "./presence";
 import { useBackfill } from "./backfill";
 import { Drawing } from "./drawing";
-import { placeNotes, useTimelines, type PlacedNote } from "./notes";
+import { placeNotes, useTimelines, type PlacedNote, lasts, useLive, type Filter } from "./notes";
 import { NotesPanel } from "./panel";
 import { PageBar } from "./paper";
 import { Pin } from "./pin";
@@ -73,14 +73,14 @@ function useSteadyUrl(v: Version | null) {
   return { src: v ? held.current.get(v.id) : undefined, onError };
 }
 
-function Marks({ clock, notes, active, w, h, onPick }: { clock: FrameClock; notes: PlacedNote[]; active: string | null; w: number; h: number; onPick: (n: PlacedNote) => void }) {
+function Marks({ clock, notes, active, resolved, w, h, onPick }: { clock: FrameClock; notes: PlacedNote[]; active: string | null; resolved: boolean; w: number; h: number; onPick: (n: PlacedNote) => void }) {
   const frame = useFrame(clock);
   const playing = usePlaying(clock);
   const second = clock.rate.num / clock.rate.den;
   const near = notes.filter((n) => {
-    if ((!n.note.drawing && !n.note.pin) || n.at === null || (n.note.resolved && n.note.id !== active)) return false;
+    if ((!n.note.drawing && !n.note.pin) || n.at === null || (n.note.resolved && !resolved && n.note.id !== active)) return false;
     if (second <= 1) return n.at === frame;
-    return frame >= n.at - (playing ? 0 : second / 4) && frame <= Math.max(n.end ?? 0, n.at + second);
+    return frame >= n.at - (playing ? 0 : second / 4) && frame <= lasts(n, second);
   });
   const shown = near.some((n) => n.note.id === active) ? near.filter((n) => n.note.id === active) : near;
   return (
@@ -136,6 +136,7 @@ export function ReviewScreen({ video, token, many, home = token ? "/" : "/projec
   const writing = useRef(() => {});
   const reveal = useRef(() => {});
   const [active, setActive] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
   const [draft, setDraft] = useState<Draft>(() => ({ ...emptyDraft, strokes: readDraft(latest.id)?.strokes ?? [], pin: readDraft(latest.id)?.pin ?? null }));
   const frame = useRef<HTMLDivElement>(null);
   const [followId, setFollowId] = useState<string | null>(null);
@@ -187,6 +188,12 @@ export function ReviewScreen({ video, token, many, home = token ? "/" : "/projec
 
   const timelines = useTimelines(versions);
   const notes = useMemo(() => placeNotes(video.comments, versions, version, timelines), [video.comments, versions, version, timelines]);
+  const showsResolved = filter === "all" || filter === "done";
+  const live = useLive(clock, notes, showsResolved);
+  const running = usePlaying(clock);
+  useEffect(() => {
+    if (running && active && live !== active && !document.activeElement?.closest("[data-reply]")) setActive(null);
+  }, [running, live, active]);
   const [zoom, setZoom] = useState(1);
   const stage = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -543,7 +550,7 @@ export function ReviewScreen({ video, token, many, home = token ? "/" : "/projec
             <Picture zoom={zoom} page={page} onSpot={video.canComment && !draft.drawing && (draft.pointing || paged) ? spot : undefined} version={version} videoRef={mainRef} clock={clock} main frameRef={frame} name={`video-${video.id}`} side={other ? "justify-items-start" : undefined} label={other ? `v${version.number}` : undefined}>
               <LiveInk version={version.id} w={size.w} h={size.h} />
               {guided.length > 0 && <Drawing strokes={guided} w={size.w} h={size.h} />}
-              {!draft.drawing && !draft.strokes.length && !talk && <Marks clock={clock} notes={notes} active={active} w={size.w} h={size.h} onPick={select} />}
+              {!draft.drawing && !draft.strokes.length && !talk && <Marks clock={clock} notes={notes} active={active ?? live} resolved={showsResolved} w={size.w} h={size.h} onPick={select} />}
               {talk?.camera && <Speaker from={talk.el} />}
               {video.watermark && <span className="pointer-events-none absolute inset-0 z-10 grid place-items-center overflow-hidden [container-type:inline-size]" aria-hidden data-watermark><span className="-rotate-[24deg] whitespace-nowrap text-[clamp(14px,8cqw,56px)] font-semibold text-white/25 [text-shadow:0_1px_6px_rgb(0_0_0/0.5)]">{video.watermark}</span></span>}
               {(draft.drawing || draft.strokes.length > 0) && (
@@ -585,7 +592,7 @@ export function ReviewScreen({ video, token, many, home = token ? "/" : "/projec
                   />
                 </div>
               ) : tab === "notes" ? (
-                <NotesPanel onTalk={onTalk} me={me?.id} video={video} version={version} notes={notes} active={active} onSelect={select} token={token} />
+                <NotesPanel onTalk={onTalk} me={me?.id} video={video} version={version} notes={notes} active={active} live={live} filter={filter} setFilter={setFilter} onSelect={select} token={token} />
               ) : (
                 <div className="pb-6">
                   {version.message && <p className="mx-4 mb-4 text-[16px] leading-snug">{version.message}</p>}
@@ -619,7 +626,7 @@ export function ReviewScreen({ video, token, many, home = token ? "/" : "/projec
         video={mainRef}
         version={version}
         notes={notes}
-        active={active}
+        active={active ?? live}
         onNote={(n) => {
           setTab("notes");
           setPanel(true);
