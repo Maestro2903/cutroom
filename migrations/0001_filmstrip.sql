@@ -1,0 +1,1 @@
+ALTER TABLE `versions` ADD `strip_key` text;

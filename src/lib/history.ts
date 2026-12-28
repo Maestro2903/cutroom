@@ -1,0 +1,51 @@
+import type { EventType } from "@shared/live";
+
+type Detail = Record<string, string | number>;
+const v = (d: Detail) => (d.number ? `v${d.number}` : "a version");
+const said = (d: Detail) => (d.body ? `: ${d.body}` : "");
+
+const words: Record<EventType, (d: Detail) => string> = {
+  "project.created": () => "created the project",
+  "project.renamed": (d) => `renamed the project to ${d.to}`,
+  "project.shared": (d) => (d.to === "private" ? "made the project private" : d.to === "template" ? "published the project as a template" : "made the project public"),
+  "project.forked": (d) => `forked this from ${d.from}`,
+  "member.added": (d) => `added ${d.name} as ${d.role === "editor" ? "an editor" : "a reviewer"}`,
+  "member.removed": (d) => `removed ${d.name}`,
+  "file.added": (d) => `added ${d.name}`,
+  "file.removed": (d) => `removed ${d.name}`,
+  "video.added": (d) => `added ${d.title}`,
+  "video.renamed": (d) => `renamed ${d.from} to ${d.to}`,
+  "video.deleted": (d) => `deleted ${d.title}`,
+  "video.restored": (d) => `restored ${d.title}`,
+  "version.added": (d) => `uploaded ${v(d)}${d.message ? `: ${d.message}` : ""}`,
+  "version.restored": (d) => `went back to ${v(d)}`,
+  "version.timeline": (d) => `added a timeline to ${v(d)}`,
+  "version.audio": (d) => (d.tracks ? `changed the audio tracks on ${v(d)}` : `removed the audio tracks from ${v(d)}`),
+  "note.added": (d) => `left a comment${said(d)}`,
+  "note.replied": (d) => `replied${said(d)}`,
+  "note.done": (d) => `resolved a comment${said(d)}`,
+  "note.reopened": (d) => `reopened a comment${said(d)}`,
+  "note.edited": (d) => `edited a comment${said(d)}`,
+  "note.deleted": (d) => `deleted a comment${said(d)}`,
+  "note.restored": (d) => `restored a comment${said(d)}`,
+  "review.approved": (d) => `approved ${v(d)}`,
+  "review.changes": (d) => `asked for changes on ${v(d)}`,
+  "review.cleared": (d) => `took back their review of ${v(d)}`,
+  "edit.started": (d) => `started editing ${d.title}`,
+  "edit.deleted": (d) => `deleted the edit ${d.title}`,
+  "edit.restored": (d) => `took ${d.title} back to an earlier point`,
+  "video.status": (d) => `set ${d.count ? `${d.count} videos` : d.title} to ${({ progress: "in progress", review: "needs review", changes: "changes requested", approved: "approved" } as Record<string, string>)[String(d.status)]}`,
+  "video.moved": (d) => `moved ${d.count ? `${d.count} videos` : d.title} to ${d.to}`,
+  "version.stacked": (d) => `stacked ${d.title} on top as ${v(d)}`,
+  "version.split": (d) => `made ${v(d)} its own video`,
+  "folder.added": (d) => `made the folder ${d.name}`,
+  "folder.removed": (d) => `removed the folder ${d.name}`,
+  "meeting.set": (d) => `added a ${d.service} meeting`,
+  "meeting.removed": () => "removed the meeting link",
+  "link.created": (d) => (d.kind === "watch" ? "made a watch-only link" : "made a review link"),
+  "link.removed": () => "turned off a link",
+  "hook.added": (d) => `connected a ${d.kind === "slack" ? "Slack" : "Discord"} channel`,
+  "hook.removed": (d) => `disconnected a ${d.kind === "slack" ? "Slack" : "Discord"} channel`,
+  "video.due": (d) => (d.on ? `set ${d.title} due on ${d.on}` : `removed the due date from ${d.title}`),
+};
+export const sentence = (type: EventType, detail: Detail) => words[type]?.(detail) ?? "made a change";

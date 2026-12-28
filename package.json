@@ -1,0 +1,60 @@
+{
+  "name": "cutroom",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:local": "wrangler d1 migrations apply cutroom --local",
+    "db:remote": "wrangler d1 migrations apply cutroom --remote",
+    "deploy": "node scripts/models.mjs && vite build && wrangler deploy",
+    "models": "node scripts/models.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@tanstack/react-query": "^5.109.0",
+    "@tanstack/react-router": "^1.172.1",
+    "aws4fetch": "^1.0.20",
+    "better-auth": "^1.7.32",
+    "demucs-web": "^1.0.2",
+    "drizzle-orm": "^0.45.4",
+    "fast-xml-parser": "^5.12.2",
+    "hono": "^5.0.6",
+    "lucide-react": "^1.96.0",
+    "mediabunny": "^1.66.8",
+    "pdfjs-dist": "^6.5.438",
+    "perfect-freehand": "^1.2.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.4",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "drizzle-kit": "^0.31.11",
+    "onnxruntime-web": "^1.31.1",
+    "playwright": "^1.66.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
+  }
+}
