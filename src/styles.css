@@ -107,7 +107,10 @@
 @utility cap { border-radius: 9999px; }
 
 @utility write { background: rgb(255 255 255 / 0.055); border-radius: 14px; padding: 6px; transition: box-shadow 150ms; &:focus-within { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26); } }
-@utility moment { font-variant-numeric: tabular-nums; letter-spacing: 0; display: inline-block; flex-shrink: 0; border-radius: 6px; padding: 0 6px; font-size: 13px; line-height: 20px; font-weight: 500; background: rgb(255 210 63 / 0.15); color: var(--color-wax); transition: background-color 150ms; &:is(button):hover, &[data-popup-open] { background: rgb(255 210 63 / 0.26); } }
+@utility bg-mark { background: var(--mark, var(--color-wax)); }
+@utility bg-mark-soft { background: color-mix(in srgb, var(--mark, var(--color-wax)) 17%, transparent); }
+@utility moment { font-variant-numeric: tabular-nums; letter-spacing: 0; display: inline-block; flex-shrink: 0; border-radius: 6px; padding: 0 6px; font-size: 13px; line-height: 20px; font-weight: 500; background: var(--mark, var(--color-wax)); color: #0c0c0c; transition: filter 150ms; &:is(button):hover, &[data-popup-open] { filter: brightness(1.14); } }
+@utility moment-done { background: color-mix(in srgb, var(--mark, var(--color-wax)) 24%, transparent); color: color-mix(in srgb, var(--mark, var(--color-wax)) 45%, white); }
 @keyframes turn { to { transform: rotate(360deg); } }
 @utility turn { transform-origin: center; animation: turn 800ms linear infinite; }
 @keyframes late { from { opacity: 0; } }

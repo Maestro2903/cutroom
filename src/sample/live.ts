@@ -53,6 +53,7 @@ export function answer(method: string, path: string, data: unknown): unknown {
       reactions: [],
       author: you,
       guestName: null,
+      hue: comments.reduce((n, c) => Math.max(n, c.hue + 1), 0),
       internal: false,
       resolved: false,
       createdAt: Date.now(),

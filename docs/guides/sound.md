@@ -15,7 +15,7 @@ Only have one mixed soundtrack? The same menu can split it:
 
 It runs on your own computer, so it takes a while, and nothing is sent anywhere.
 
-**You need:** a browser with WebGPU, which mostly means recent Chrome or Edge.
+With WebGPU (recent Chrome and Edge) it's quick. Without it, your processor does the work: it took 12 seconds for a 7 second clip on my Mac.
 
 ## Transcript
 

@@ -1,3 +1,4 @@
+import { marked } from "@/lib/marks";
 import { AudioLines, ChevronDown, Download, Ellipsis, Maximize, Pause, Play, Plus, RotateCcw, Split, Volume2, VolumeX, X } from "lucide-react";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { STRIP_CELLS, type Version, type VideoDetail } from "@shared/api";
@@ -21,7 +22,6 @@ import type { PlacedNote } from "./notes";
 import { PeerHeads } from "./presence";
 import { useMixer } from "./stems";
 
-const NOTE_COLOR = "var(--color-wax)";
 
 function Readout({ clock, now, unit, setUnit }: { clock: FrameClock; now: () => number; unit: Unit; setUnit: (u: Unit) => void }) {
   const el = useRef<HTMLSpanElement>(null);
@@ -362,10 +362,10 @@ export function Desk({ clock, video, version, notes, active, onNote, root, zoom,
                 type="button"
                 aria-label={`Comment from ${n.name} at ${timecode(n.at!, clock.rate)}`}
                 onClick={() => onNote(n)}
-                className={cx("absolute bottom-[3px] z-20 rounded-full rounded-bl-[3px] p-[3px] transition-transform duration-200 ease-out hover:z-30 hover:-translate-y-0.5", on ? "z-30 bg-wax" : "bg-[#2a2a2a] shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.2)]", n.note.resolved && !on && "opacity-55")}
-                style={{ left: xOf(n) }}
+                className={cx("absolute bottom-[3px] z-20 rounded-full rounded-bl-[3px] p-[3px] transition-transform duration-200 ease-out hover:z-30 hover:-translate-y-0.5", "bg-mark", on && "z-30 -translate-y-0.5 shadow-[0_0_0_2px_var(--color-panel),0_0_0_3.5px_white]", n.note.resolved && !on && "opacity-55")}
+                style={marked(n.note.hue, { left: xOf(n) })}
               >
-                <span className={cx("flex items-center", on ? "text-ground" : "text-ink")}>{(n.note.clipUrl ?? n.note.audioUrl) && <span className="flex items-center gap-1 pl-1 pr-1.5"><Play size={9} fill="currentColor" strokeWidth={0} /><DotMark /></span>}<Avatar name={n.name} image={n.note.author?.image} size={20} /></span>
+                <span className={"flex items-center text-ground"}>{(n.note.clipUrl ?? n.note.audioUrl) && <span className="flex items-center gap-1 pl-1 pr-1.5"><Play size={9} fill="currentColor" strokeWidth={0} /><DotMark /></span>}<Avatar name={n.name} image={n.note.author?.image} size={20} /></span>
               </button>
             );
           })}
@@ -414,8 +414,8 @@ export function Desk({ clock, video, version, notes, active, onNote, root, zoom,
               </div>
             </div>
           )}
-          {pins.map((n) => { const to = endOf(n); return to !== null && to - xOf(n) > 2 ? <i key={`${n.note.id}-to`} data-range className="pointer-events-none absolute inset-y-0 bg-wax/20 shadow-[inset_0_0_0_1px_var(--color-wax)]" style={{ left: xOf(n), width: to - xOf(n), opacity: n.note.resolved ? 0.35 : 1 }} /> : null; })}
-          {pins.map((n) => <i key={n.note.id} className={cx("pointer-events-none absolute inset-y-0", compare ? "w-px opacity-60" : "w-[2px]")} style={{ left: xOf(n), background: n.note.resolved ? "var(--color-faint)" : NOTE_COLOR }} />)}
+          {pins.map((n) => { const to = endOf(n); return to !== null && to - xOf(n) > 2 ? <i key={`${n.note.id}-to`} data-range className="pointer-events-none absolute inset-y-0 bg-mark-soft shadow-[inset_0_0_0_1px_var(--mark)]" style={marked(n.note.hue, { left: xOf(n), width: to - xOf(n), opacity: n.note.resolved ? 0.35 : 1 })} /> : null; })}
+          {pins.map((n) => <i key={n.note.id} className={cx("pointer-events-none absolute inset-y-0 bg-mark", compare ? "w-px opacity-60" : "w-[2px]")} style={marked(n.note.hue, { left: xOf(n), ...(n.note.resolved && { opacity: 0.5 }) })} />)}
           <div className="pointer-events-none absolute inset-x-0 -top-[42px] bottom-0 overflow-hidden"><div className="absolute inset-x-0 bottom-0 top-[42px]"><PeerHeads version={version.id} x={at} /></div></div>
           <div ref={line} className="pointer-events-none absolute -top-[60px] bottom-0 left-0 z-10 w-0">
             <div className="absolute inset-y-0 -left-px w-[2px] rounded-full bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.7)]" />

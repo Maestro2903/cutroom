@@ -49,7 +49,7 @@ When I added photos and PDFs, I didn't build a second review screen. A PDF is tr
 ## A few design rules
 
 - Grey everywhere, so the picture is the only colourful thing on the page
-- Yellow is always something a person marked
+- Every comment has its own bright colour, and everything that belongs to it uses the same one
 - Red is only the playhead, recording and deleting
 - One bright button per screen
 - Nothing moves while you're using it

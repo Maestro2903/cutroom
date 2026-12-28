@@ -9,7 +9,8 @@ function Shape({ stroke, w, h }: { stroke: Stroke; w: number; h: number }) {
   const pts = stroke.points.map(([x, y]): Point => [x * w, y * h]);
   const size = Math.max(w, h) / 115;
   const [a, b] = [pts[0]!, pts.at(-1)!];
-  const line = { stroke: stroke.color, strokeWidth: size, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+  const color = stroke.color === "#ffd23f" ? "var(--mark, #ffd23f)" : stroke.color;
+  const line = { stroke: color, strokeWidth: size, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
   if (stroke.tool === "box")
     return <rect x={Math.min(a[0], b[0])} y={Math.min(a[1], b[1])} width={Math.abs(a[0] - b[0])} height={Math.abs(a[1] - b[1])} rx={size} {...line} />;
   if (stroke.tool === "arrow") {
@@ -23,7 +24,7 @@ function Shape({ stroke, w, h }: { stroke: Stroke; w: number; h: number }) {
     const [nx, ny] = all[(i + 1) % all.length]!;
     return `${s}${x!.toFixed(1)},${y!.toFixed(1)} ${((x! + nx!) / 2).toFixed(1)},${((y! + ny!) / 2).toFixed(1)} `;
   }, `M${outline[0]![0]},${outline[0]![1]}Q`);
-  return <path d={`${d}Z`} fill={stroke.color} />;
+  return <path d={`${d}Z`} fill={color} />;
 }
 
 export function Drawing({ strokes, w, h, tool, color, onAdd, onLive }: { strokes: Stroke[]; w: number; h: number; tool?: Stroke["tool"]; color?: Stroke["color"]; onAdd?: (s: Stroke) => void; onLive?: (s: Stroke | null) => void }) {

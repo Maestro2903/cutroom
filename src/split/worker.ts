@@ -34,7 +34,7 @@ async function load(path: string, onBytes: (n: number) => void): Promise<ArrayBu
 
 type Piece = { file: string; inputs: string[]; outputs: string[] };
 
-async function prepareModel(progress: (p: number) => void) {
+async function prepareModel(slow: boolean, progress: (p: number) => void) {
   const TOTAL = 154_600_000;
   let got = 0;
   const count = (n: number) => progress(Math.min(1, (got += n) / TOTAL));
@@ -59,9 +59,9 @@ async function prepareModel(progress: (p: number) => void) {
   for (const [i, p] of manifest.pieces.entries()) {
     sessions.push(
       await ort.InferenceSession.create(files.get(p.file)!, {
-        executionProviders: [i === 0 ? ({ name: "webgpu", forceCpuNodeNames: ON_CPU } as Ort.InferenceSession.ExecutionProviderConfig) : "webgpu"],
+        executionProviders: slow ? ["wasm"] : [i === 0 ? ({ name: "webgpu", forceCpuNodeNames: ON_CPU } as Ort.InferenceSession.ExecutionProviderConfig) : "webgpu"],
         graphOptimizationLevel: "all",
-        preferredOutputLocation: "gpu-buffer",
+        ...(!slow && { preferredOutputLocation: "gpu-buffer" as const }),
       }),
     );
     files.delete(p.file);
@@ -144,9 +144,9 @@ async function makeWriter(name: string, total: number) {
   };
 }
 
-self.onmessage = async ({ data: { blob, mode } }: MessageEvent<SplitRequest>) => {
+self.onmessage = async ({ data: { blob, mode, slow } }: MessageEvent<SplitRequest>) => {
   try {
-    const [separate, sound] = await Promise.all([prepareModel((p) => post({ t: "progress", step: "Getting the splitter", p })), decode(blob)]);
+    const [separate, sound] = await Promise.all([prepareModel(slow, (p) => post({ t: "progress", step: "Getting the splitter", p })), decode(blob)]);
     const total = sound.length / 2;
     const groups = GROUPS[mode];
     const writers = await Promise.all(groups.map((g) => makeWriter(g.name, total)));

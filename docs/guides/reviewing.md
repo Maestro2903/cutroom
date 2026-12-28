@@ -1,6 +1,6 @@
 # Review a video
 
-Pause where something needs saying, and type. The yellow tag shows the exact time your comment belongs to.
+Pause where something needs saying, and type. The coloured tag shows the exact time your comment belongs to. Every comment gets its own colour, and its marker, pin and drawing use the same one.
 
 ## Add more than words
 
@@ -23,7 +23,7 @@ Press play and the comments follow along. When the video reaches one, it lights 
 
 ## Go to an exact time
 
-Click the yellow tag and type a time like `0:06.250`. The arrow keys move one frame, and `⌥` with an arrow moves one millisecond.
+Click the coloured tag and type a time like `0:06.250`. The arrow keys move one frame, and `⌥` with an arrow moves one millisecond.
 
 ## Public or internal
 
@@ -31,7 +31,7 @@ Click the yellow tag and type a time like `0:06.250`. The arrow keys move one fr
 
 ## Finish a comment
 
-Press the tick to resolve it. Resolved comments turn grey but stay in the list. Pick **Open** above the comments to hide them, along with their drawings.
+Press the tick to resolve it. Resolved comments fade but stay in the list. Pick **Open** above the comments to hide them, along with their drawings.
 
 ## Approve, or ask for changes
 

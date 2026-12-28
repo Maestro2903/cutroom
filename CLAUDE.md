@@ -21,9 +21,9 @@ A place for video editors to review and work together, like Frame.io and flask.d
 - **Corners:** 6 tags, 8 thumbnails, 10 rows and fields, 16 cards, 20 dialogs, round for pills. Curves inside curves run parallel.
 - **Pills:** buttons and search fields only, plain half-round ends. Never a pill inside a box or another pill.
 - **Where people write** (comments, chat, recorder): the `write` box, 14 corners, 6 inside, 8 corners on what is in it. Words on top; under them plain icons on the left, who sees it and send on the right. Send never moves.
-- **A time in the video** is the `moment` tag everywhere: small, tinted yellow, 6 corners.
+- **A time in the video** is the `moment` tag everywhere: small, solid, bright, dark text, 6 corners. Tinted when the comment is resolved.
 - **Lines:** none for decoration. Space and surface separate things. A line only where content scrolls under something fixed and it would be unreadable without.
-- **Colour:** greys everywhere. Yellow is what people marked. Red is the playhead, recording and deleting. Green is approved and online.
+- **Colour:** greys everywhere. Each comment has its own colour (Google's palette, `src/lib/marks.ts`), and its time, marker, line, pin and drawing share it through `--mark`. Yellow is unread and anything else waiting for someone. Red is the playhead, recording and deleting. Green is approved and online.
 - **An icon in a menu** is the colour of the words beside it, red ones included.
 - **One bright button** a screen. Everything else is flat until it's touched.
 - **Dialogs, by what they're for:**

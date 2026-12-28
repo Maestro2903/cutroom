@@ -13,6 +13,7 @@ import { Avatar, buttonClass, cx, Empty, flat, IconButton, Menu, type Item } fro
 import { Writing } from "./presence";
 import { Rich, useMentions } from "./mentions";
 import { authorName, type PlacedNote, type Filter } from "./notes";
+import { marked } from "@/lib/marks";
 import { say } from "@/lib/time";
 import { useSteps } from "@/lib/undo";
 import { GifPick } from "@/ui/gif";
@@ -126,7 +127,7 @@ function Note({ n, video, rate, active, live, onSelect, token, onTalk, me }: { l
     );
   };
   return (
-    <li ref={box} data-live={live || undefined} className={cx("arrive group/n mx-1.5 rounded-[10px] px-2.5 py-2.5 transition-colors", active || live ? "bg-white/[0.06]" : "hover:bg-white/[0.03]")}>
+    <li ref={box} style={marked(note.hue)} data-live={live || undefined} className={cx("arrive group/n mx-1.5 rounded-[10px] px-2.5 py-2.5 transition-colors", active || live ? "bg-mark-soft" : "hover:bg-white/[0.03]")}>
       <div className="flex gap-2.5">
         <Avatar name={n.name} image={note.author?.image} size={24} />
         <div className="min-w-0 flex-1">
@@ -147,7 +148,7 @@ function Note({ n, video, rate, active, live, onSelect, token, onTalk, me }: { l
           </div>
           {((editing !== note.id && (note.body || note.drawing || note.pin)) || when) && (
             <p onClick={onSelect} className={cx("whitespace-pre-wrap break-words leading-[22px]", note.resolved && "text-soft")}>
-              {when && <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(); }} className={cx("moment mr-1.5", (!when.on || note.resolved) && "!bg-white/[0.07] !text-soft")}>{when.text}</button>}
+              {when && <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(); }} className={cx("moment mr-1.5", !when.on ? "!bg-white/[0.07] !text-soft" : note.resolved && "moment-done")}>{when.text}</button>}
               {editing !== note.id && (note.body ? <Rich text={note.body} people={video.people} /> : (note.drawing || note.pin) && !note.imageUrl && !note.clipUrl && !note.audioUrl && <span className="text-soft">{note.drawing ? "Drew on the picture" : "Pointed at the picture"}</span>)}
             </p>
           )}

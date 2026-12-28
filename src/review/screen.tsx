@@ -1,3 +1,4 @@
+import { marked } from "@/lib/marks";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CalendarDays, Check, ChevronDown, ChevronRight, ChevronsUpDown, Columns2, Download, Ellipsis, Keyboard, MessageSquare, PanelRight, Pencil, Redo2, RotateCcw, Share, Split, Trash2, Undo2, Upload, X } from "lucide-react";
@@ -85,8 +86,8 @@ function Marks({ clock, notes, active, resolved, w, h, onPick }: { clock: FrameC
   const shown = near.some((n) => n.note.id === active) ? near.filter((n) => n.note.id === active) : near;
   return (
     <>
-      {shown.map((n) => n.note.drawing && <Drawing key={n.note.id} strokes={n.note.drawing} w={w} h={h} />)}
-      {shown.map((n) => n.note.pin && <Pin key={`${n.note.id}p`} at={n.note.pin} name={n.name} image={n.note.author?.image} label={`${n.name}: ${n.note.body || "pointed here"}`} onClick={() => onPick(n)} />)}
+      {shown.map((n) => n.note.drawing && <div key={n.note.id} className="contents" style={marked(n.note.hue)}><Drawing strokes={n.note.drawing} w={w} h={h} /></div>)}
+      {shown.map((n) => n.note.pin && <Pin key={`${n.note.id}p`} hue={n.note.hue} at={n.note.pin} name={n.name} image={n.note.author?.image} label={`${n.name}: ${n.note.body || "pointed here"}`} onClick={() => onPick(n)} />)}
     </>
   );
 }
@@ -188,6 +189,7 @@ export function ReviewScreen({ video, token, many, home = token ? "/" : "/projec
 
   const timelines = useTimelines(versions);
   const notes = useMemo(() => placeNotes(video.comments, versions, version, timelines), [video.comments, versions, version, timelines]);
+  const nextHue = video.comments.reduce((n, c) => Math.max(n, c.hue + 1), 0);
   const showsResolved = filter === "all" || filter === "done";
   const live = useLive(clock, notes, showsResolved);
   const running = usePlaying(clock);
@@ -451,7 +453,7 @@ export function ReviewScreen({ video, token, many, home = token ? "/" : "/projec
 
   return (
     <StepsContext value={steps}><JumpContext value={jump}>
-    <div ref={root} {...picture.drop} onDrop={(e) => {
+    <div ref={root} style={marked(nextHue)} {...picture.drop} onDrop={(e) => {
       const cut = [...e.dataTransfer.files].find(paged ? isPdf : isVideo);
       if (!cut || !editor || !video.project) return picture.drop.onDrop(e);
       e.preventDefault();
@@ -571,7 +573,7 @@ export function ReviewScreen({ video, token, many, home = token ? "/" : "/projec
               <Tabs line label="Side panel" value={tab} onChange={setTab} options={[{ value: "notes", label: "Comments" }, ...(team ? [{ value: "chat" as const, label: "Chat", mark: chat.unread }] : []), ...(paged ? [] : [{ value: "words" as const, label: "Transcript" }, { value: "changes" as const, label: "Changes" }]), ...(team ? [{ value: "history" as const, label: "History" }] : [])]} />
             </div>
             <div className={cx("min-h-0 flex-1", tab !== "chat" && tab !== "words" && "overflow-y-auto", video.role === "guest" && "pt-3")}>
-              {opened && <div className={cx("swap h-full", tab !== "chat" && "hidden")}><ChatPanel shown={tab === "chat" && panel} chat={chat} here={paged ? null : { id: video.id, title: video.title, ms: () => clock.ms }} onJump={goTo} grab={() => screenshot(mainRef.current)} /></div>}
+              {opened && <div className={cx("swap h-full [--mark:var(--color-wax)]", tab !== "chat" && "hidden")}><ChatPanel shown={tab === "chat" && panel} chat={chat} here={paged ? null : { id: video.id, title: video.title, ms: () => clock.ms }} onJump={goTo} grab={() => screenshot(mainRef.current)} /></div>}
               <div key={tab} className={cx("swap", tab === "words" && "h-full", tab === "chat" && "hidden")}>
               {tab === "chat" ? null : tab === "words" ? (
                 <TranscriptPanel key={version.id} version={version} clock={clock} token={token} canMake={team} />

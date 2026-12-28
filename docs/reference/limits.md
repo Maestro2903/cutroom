@@ -33,4 +33,4 @@ If your video is already small and steady enough, it isn't converted again.
 |---|---|
 | Watching and commenting | Any recent browser, phones too |
 | Uploading video | WebCodecs: recent Chrome, Edge, Safari or Firefox |
-| Splitting sound | WebGPU: mostly Chrome and Edge |
+| Splitting sound | Any that can save audio. Much faster with WebGPU: mostly Chrome and Edge |

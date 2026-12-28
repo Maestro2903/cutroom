@@ -208,8 +208,8 @@ export function Composer({ clock, videoId, versionId, token, guest, draft, setDr
           <IconButton label="Box" active={draft.tool === "box"} onClick={() => setDraft({ ...draft, tool: "box" })}><Square size={14} /></IconButton>
           <span className="w-1.5" />
           {COLORS.map((c, i) => (
-            <button key={c} type="button" aria-label={["White", "Red", "Yellow", "Green", "Blue"][i]} aria-pressed={draft.color === c} onClick={() => setDraft({ ...draft, color: c })} className="grid size-6 place-items-center rounded-full hover:bg-fill">
-              <span className={cx("rounded-full transition-[width,height,box-shadow] duration-150", draft.color === c ? "size-3.5 shadow-[0_0_0_2px_var(--color-ground),0_0_0_3.5px_white]" : "size-3")} style={{ background: c }} />
+            <button key={c} type="button" aria-label={["White", "Red", "This comment's colour", "Green", "Blue"][i]} aria-pressed={draft.color === c} onClick={() => setDraft({ ...draft, color: c })} className="grid size-6 place-items-center rounded-full hover:bg-fill">
+              <span className={cx("rounded-full transition-[width,height,box-shadow] duration-150", draft.color === c ? "size-3.5 shadow-[0_0_0_2px_var(--color-ground),0_0_0_3.5px_white]" : "size-3")} style={{ background: c === "#ffd23f" ? "var(--mark)" : c }} />
             </button>
           ))}
           <span className="w-1.5" />

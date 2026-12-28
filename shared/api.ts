@@ -214,6 +214,7 @@ export interface Comment {
   reactions: { emoji: string; names: string[]; mine: boolean }[];
   author: Person | null;
   guestName: string | null;
+  hue: number;
   internal: boolean;
   resolved: boolean;
   createdAt: number;

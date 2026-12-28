@@ -24,11 +24,12 @@ export function useSplitter(version: Version, projectId: string | undefined, sav
     const show = (step: string, p: number) => setJob({ version: version.id, step, p });
     show("Loading", 0);
     try {
-      const { canSplit, split } = await import("@/split");
-      if (!(await canSplit())) throw new Error("This browser can't split audio. Try Chrome or Edge on a computer, or add separate audio files.");
+      const { hasGpu, split } = await import("@/split");
+      const slow = !(await hasGpu());
+      if (slow) toast("This browser has to split without the graphics card, so it takes much longer. Keep this tab open.", { duration: 9000 });
       const res = await fetch(version.url, { signal: ctl.signal });
       if (!res.ok) throw new Error("The video didn't load. Refresh and try again.");
-      const tracks = await split(await res.blob(), mode, show, ctl.signal);
+      const tracks = await split(await res.blob(), mode, slow, show, ctl.signal);
       show("Splitting", 1);
       const saved = await Promise.all(tracks.map(async (t): Promise<Track> => ({ name: t.name, peaks: t.peaks, key: await upload("stem", t.blob, `${t.name}.m4a`, { projectId, signal: ctl.signal }) })));
       ctl.signal.throwIfAborted();

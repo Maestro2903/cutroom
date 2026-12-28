@@ -1162,7 +1162,7 @@ async function videoDetail(c: Context<App>, id: string): Promise<VideoDetail> {
   const db = c.var.db;
   const { video, project, role, canComment } = await videoAccess(db, id, c.var.me, share(c));
   const showPeople = role !== "guest" && role !== "viewer";
-  const [versionRows, commentRows, reviewRows, reactionRows, people, folderRows, link, brand] = await Promise.all([
+  const [versionRows, commentRows, reviewRows, reactionRows, people, folderRows, link, brand, order] = await Promise.all([
     db.select({ v: versions, author: person }).from(versions).leftJoin(user, eq(user.id, versions.authorId)).where(eq(versions.videoId, id)).orderBy(asc(versions.number)),
     db.select({ k: comments, author: person }).from(comments).leftJoin(user, eq(user.id, comments.authorId)).where(and(eq(comments.videoId, id), isNull(comments.deletedAt), showPeople ? undefined : eq(comments.internal, false))).orderBy(asc(comments.createdAt)).limit(1000),
     db.select({ versionId: reviews.versionId, state: reviews.state, person }).from(reviews).innerJoin(user, eq(user.id, reviews.userId)).innerJoin(versions, eq(versions.id, reviews.versionId)).where(eq(versions.videoId, id)),
@@ -1171,7 +1171,9 @@ async function videoDetail(c: Context<App>, id: string): Promise<VideoDetail> {
     showPeople && video.folderId ? db.select({ id: folders.id, name: folders.name }).from(folders).where(eq(folders.id, video.folderId)) : [],
     role === "guest" ? db.select({ canDownload: shares.canDownload, watermark: shares.watermark }).from(shares).where(eq(shares.token, share(c) ?? "")) : [],
     role === "guest" ? brandOf(db, project) : null,
+    db.select({ id: comments.id }).from(comments).where(and(eq(comments.videoId, id), isNull(comments.parentId))).orderBy(asc(comments.createdAt), asc(comments.id)),
   ]);
+  const hues = new Map(order.map((o, i) => [o.id, i]));
   const showTimeline = role !== "guest";
   return {
     id,
@@ -1225,6 +1227,7 @@ async function videoDetail(c: Context<App>, id: string): Promise<VideoDetail> {
         reactions: [...Map.groupBy(reactionRows.filter((x) => x.commentId === k.id), (x) => x.emoji)].map(([emoji, all]) => ({ emoji, names: all.map((x) => x.name), mine: all.some((x) => x.userId === c.var.me?.id) })),
         author: toPerson(author),
         guestName: k.guestName,
+        hue: hues.get(k.parentId ?? k.id) ?? 0,
         internal: k.internal,
         resolved: k.resolvedAt !== null,
         createdAt: k.createdAt.getTime(),

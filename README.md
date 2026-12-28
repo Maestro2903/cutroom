@@ -43,7 +43,7 @@ You can try exactly this in the [sample](https://cutroom.shreeshanthr2006.worker
 
 | | |
 |---|---|
-| **Frame-exact comments** | Down to the millisecond, with drawings, pins, screenshots, voice and camera messages |
+| **Frame-exact comments** | Down to the millisecond, each in its own colour, with drawings, pins, screenshots, voice and camera messages |
 | **Version compare** | Shot by shot, from OTIO or Final Cut Pro 7 XML |
 | **Live** | See who's online, follow their playhead, chat, mention, assign |
 | **Client links** | No account needed. Password, end date, watermark and your own logo |
@@ -109,11 +109,10 @@ flowchart LR
 
 ## Where it is right now
 
-- **Uploading on the live site is off** until file storage is connected there. Everything else works, and it all works when you run it locally.
 - You can't reset a forgotten password yet. That needs email.
 - Email and GIF search are built, but off until I add their keys.
 - The review copy is 720p. It's for feedback, not for grading.
-- Splitting sound needs WebGPU, so mostly recent Chrome and Edge.
+- Splitting sound is quick with WebGPU. Without it, it still works, but takes longer than the video itself.
 
 ## Credits
 
